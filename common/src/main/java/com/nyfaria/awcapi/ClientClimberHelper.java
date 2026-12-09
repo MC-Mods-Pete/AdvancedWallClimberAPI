@@ -13,6 +13,8 @@ import net.minecraft.gizmos.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
  * Client helper class for the Advanced Wall Climber API.
@@ -139,9 +141,9 @@ public class ClientClimberHelper {
 
         poseStack.translate(x, y, z);
 
-        poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-        poseStack.mulPose(Axis.YP.rotationDegrees(Math.signum(0.5f - componentY - componentZ - componentX) * yaw));
+        rotate(poseStack, Axis.YP.rotationDegrees(yaw));
+        rotate(poseStack, Axis.XP.rotationDegrees(pitch));
+        rotate(poseStack, Axis.YP.rotationDegrees(Math.signum(0.5f - componentY - componentZ - componentX) * yaw));
 
         return true;
     }
@@ -187,9 +189,9 @@ public class ClientClimberHelper {
         float z = attachmentOffsetZ - (float) normal.z * verticalOffset;
 
         // Reverse the transformations in opposite order
-        poseStack.mulPose(Axis.YP.rotationDegrees(-Math.signum(0.5f - componentY - componentZ - componentX) * yaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
-        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
+        rotate(poseStack, Axis.YP.rotationDegrees(-Math.signum(0.5f - componentY - componentZ - componentX) * yaw));
+        rotate(poseStack, Axis.XP.rotationDegrees(-pitch));
+        rotate(poseStack, Axis.YP.rotationDegrees(-yaw));
 
         // Debug rendering
         if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
@@ -249,6 +251,11 @@ public class ClientClimberHelper {
         Gizmos.cuboid(new AABB(0, 0, 0, 0, 0, 0)
                 .move(localZEnd.x, localZEnd.y, localZEnd.z)
                 .inflate(0.025f), GizmoStyle.stroke(0xFF0000FF));
+    }
+
+    private static void rotate(PoseStack poseStack, Quaternionf rotation) {
+        // mulPose(Quaternionf) is gone in 26.3, the Matrix4f one works on all 26.x versions
+        poseStack.mulPose(new Matrix4f().rotation(rotation));
     }
 }
 
