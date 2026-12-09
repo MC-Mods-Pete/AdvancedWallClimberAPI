@@ -326,6 +326,11 @@ public class ClimberComponent {
         prevAttachmentNormal = attachmentNormal;
 
         updateWalkingSide();
+
+        // travel isn't called on the client anymore since 26.1, so update the orientation here
+        if (mob.level().isClientSide() && !(mob.isEffectiveAi() || mob.isLocalInstanceAuthoritative())) {
+            updateOffsetsAndOrientation();
+        }
     }
 
     // ==================== WALKING SIDE LOGIC ====================
